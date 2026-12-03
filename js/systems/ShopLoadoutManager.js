@@ -27,7 +27,7 @@ class ShopLoadoutManager {
         this._ownedUnits = new Set(defaults);
         if (Array.isArray(storedOwned)) {
             for (let i = 0; i < storedOwned.length; i++) {
-                const key = storedOwned[i];
+                const key = this._normalizeUnitKey(storedOwned[i]);
                 if (this._isPlayerUnit(key)) {
                     this._ownedUnits.add(key);
                 }
@@ -38,6 +38,11 @@ class ShopLoadoutManager {
         const storedLoadout = this._storage.getLoadout();
         this._applySanitizedLoadout(storedLoadout);
         this._persistLoadout();
+    }
+
+    _normalizeUnitKey(unitKey) {
+        if (unitKey === "SENIMAN_MURAL") return "PELEMPAR_TELUR";
+        return unitKey;
     }
 
     _isPlayerUnit(unitKey) {
@@ -58,7 +63,7 @@ class ShopLoadoutManager {
         const seen = new Set();
         const sanitizedReg = [];
         for (let i = 0; i < this._shopCfg.MAX_REGULAR_SLOTS; i++) {
-            const key = raw.regular[i];
+            const key = this._normalizeUnitKey(raw.regular[i]);
             if (key && this._ownedUnits.has(key) && !seen.has(key) && this._configs[key].slotCategory === UNIT_SLOT_CATEGORIES.REGULAR) {
                 sanitizedReg.push(key);
                 seen.add(key);
@@ -68,7 +73,7 @@ class ShopLoadoutManager {
         }
         this._regularSlots = sanitizedReg;
 
-        const rawBuff = raw.globalBuff;
+        const rawBuff = this._normalizeUnitKey(raw.globalBuff);
         if (rawBuff && this._ownedUnits.has(rawBuff) && this._configs[rawBuff].slotCategory === UNIT_SLOT_CATEGORIES.GLOBAL_BUFF) {
             this._globalBuffSlot = rawBuff;
         } else {

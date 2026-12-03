@@ -104,7 +104,16 @@ class Unit extends Entity {
     }
 
     getAssetId() {
+        const stateMap = UNIT_STATE_SPRITES[this.key];
+        if (stateMap && stateMap[this.state]) {
+            return stateMap[this.state];
+        }
         return UNIT_KEY_TO_ASSET_ID[this.key] || null;
+    }
+
+    hasStateSprite(stateName = this.state) {
+        const stateMap = UNIT_STATE_SPRITES[this.key];
+        return Boolean(stateMap && stateMap[stateName]);
     }
 
     getEffectiveMoveSpeed() {
@@ -323,7 +332,7 @@ class BossBarracudaUnit extends Unit {
 }
 
 /**
- * Ranged attacker spawning config-driven single-target or AoE projectiles (Mahasiswa, Pers, Mural, Gas Air Mata, Tentara).
+ * Ranged attacker spawning config-driven single-target or AoE projectiles (Mahasiswa, Pers, Pendemo Telur, Gas Air Mata, Tentara).
  */
 class RangedProjectileUnit extends Unit {
     performAttack(target, combatContext) {
@@ -353,27 +362,22 @@ class RangedProjectileUnit extends Unit {
 }
 
 /**
- * Support turret unit spraying pressurized water with AoE slow and knockback (Water Cannon).
+ * Close-range armored suppression unit spraying a frontal AoE water stream
+ * directly ahead (no projectile bullets) with Slow and Knockback (Water Cannon).
  */
 class WaterCannonUnit extends Unit {
-    performAttack(target, combatContext) {
-        const spawnX = this.x + this.direction * (this.width * 0.5);
-        const spawnY = WORLD_CONFIG.GROUND_Y - this.height * 0.72;
-        combatContext.spawnProjectile(new Projectile({
-            x: spawnX,
-            y: spawnY,
-            direction: this.direction,
-            speed: this.config.projectileSpeed,
+    performAttack(_target, combatContext) {
+        combatContext.applyDirectionalAoE({
+            attacker: this,
+            reach: this.config.aoeRadius || 72,
             damage: this.getEffectiveDamage(),
-            targetFaction: FACTIONS.PLAYER,
-            color: this.config.projectileColor,
-            radius: 8,
-            aoeRadius: this.config.aoeRadius,
-            slowFactor: this.config.slowFactor,
-            slowDuration: this.config.slowDuration,
-            knockbackDistance: this.config.knockbackDistance,
-            assetId: ASSET_IDS.PROJ_SEMBURAN_AIR
-        }));
+            slowFactor: this.config.slowFactor || 0.72,
+            slowDuration: this.config.slowDuration || 1.35,
+            knockbackDistance: this.config.knockbackDistance || 0,
+            baseDamageMultiplier: this.config.baseDamageMultiplier || 1.0,
+            impactKind: "WATER",
+            color: this.config.projectileColor || "#38bdf8"
+        });
     }
 }
 

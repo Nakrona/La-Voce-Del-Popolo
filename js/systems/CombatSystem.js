@@ -255,9 +255,12 @@ class CombatSystem {
                 const t = targets[i];
                 if (!t.isAlive() || this._isGlobalBuffUnit(t)) continue;
                 if (Math.abs(t.x - p.x) <= p.aoeRadius) {
-                    t.takeDamage(p.damage);
-                    if (p.slowDuration > 0) t.applySlow(p.slowFactor, p.slowDuration);
-                    if (p.knockbackDistance > 0) t.applyKnockback(p.knockbackDistance);
+                    this._applyTargetHitEffects(t, {
+                        damage: p.damage,
+                        slowFactor: p.slowFactor,
+                        slowDuration: p.slowDuration,
+                        knockbackDistance: p.knockbackDistance
+                    });
                 }
             }
             if (targetBase && targetBase.isAlive() && Math.abs(targetBase.x - p.x) <= p.aoeRadius) {
@@ -266,15 +269,69 @@ class CombatSystem {
         } else {
             const isBaseHit = targetBase && hitTarget === targetBase;
             const dmg = isBaseHit ? p.damage * (p.baseDamageMultiplier || 1.0) : p.damage;
-            hitTarget.takeDamage(dmg);
-            if (!isBaseHit && p.slowDuration > 0 && hitTarget.applySlow) {
-                hitTarget.applySlow(p.slowFactor, p.slowDuration);
-            }
-            if (!isBaseHit && p.knockbackDistance > 0 && hitTarget.applyKnockback) {
-                hitTarget.applyKnockback(p.knockbackDistance);
-            }
+            this._applyTargetHitEffects(hitTarget, {
+                damage: dmg,
+                slowFactor: !isBaseHit ? p.slowFactor : 1.0,
+                slowDuration: !isBaseHit ? p.slowDuration : 0,
+                knockbackDistance: !isBaseHit ? p.knockbackDistance : 0
+            });
             this.spawnHitSpark(p.x, p.y, p.color, 10);
         }
+    }
+
+    _applyTargetHitEffects(target, { damage, slowFactor = 1.0, slowDuration = 0, knockbackDistance = 0 }) {
+        target.takeDamage(damage);
+        if (slowDuration > 0 && target.applySlow) {
+            target.applySlow(slowFactor, slowDuration);
+        }
+        if (knockbackDistance > 0 && target.applyKnockback) {
+            target.applyKnockback(knockbackDistance);
+        }
+    }
+
+    /**
+     * Applies a directional frontal AoE spray/stream directly ahead of the attacker
+     * without spawning flying projectile entities (DRY & OCP).
+     */
+    applyDirectionalAoE({
+        attacker,
+        reach,
+        damage,
+        slowFactor = 1.0,
+        slowDuration = 0,
+        knockbackDistance = 0,
+        baseDamageMultiplier = 1.0,
+        impactKind = "WATER",
+        color = "#38bdf8"
+    }) {
+        const targets = attacker.faction === FACTIONS.ENEMY ? this.playerUnits : this.enemyUnits;
+        const targetBase = attacker.faction === FACTIONS.ENEMY ? this.playerBase : this.enemyBase;
+
+        const frontEdge = attacker.direction === 1 ? attacker.getRightEdge() : attacker.getLeftEdge();
+        const minX = attacker.direction === 1 ? frontEdge - 10 : frontEdge - reach;
+        const maxX = attacker.direction === 1 ? frontEdge + reach : frontEdge + 10;
+
+        let hitCount = 0;
+        for (let i = 0; i < targets.length; i++) {
+            const t = targets[i];
+            if (!t.isAlive() || this._isGlobalBuffUnit(t)) continue;
+            if (t.getRightEdge() >= minX && t.getLeftEdge() <= maxX) {
+                this._applyTargetHitEffects(t, { damage, slowFactor, slowDuration, knockbackDistance });
+                this.spawnHitSpark(t.x, WORLD_CONFIG.GROUND_Y - t.height * 0.5, color, 7);
+                hitCount++;
+            }
+        }
+
+        if (targetBase && targetBase.isAlive() && targetBase.getRightEdge() >= minX && targetBase.getLeftEdge() <= maxX) {
+            targetBase.takeDamage(damage * baseDamageMultiplier);
+            this.spawnHitSpark(frontEdge + attacker.direction * Math.min(28, reach * 0.5), WORLD_CONFIG.GROUND_Y - 40, color, 9);
+            hitCount++;
+        }
+
+        if (hitCount > 0) {
+            this._eventBus.emit("AOE_IMPACT", { kind: impactKind });
+        }
+        return hitCount;
     }
 
     _updateSkyBombs(dtEff) {
@@ -298,10 +355,11 @@ class CombatSystem {
             const enemy = this.enemyUnits[i];
             if (!enemy.isAlive()) continue;
             if (Math.abs(enemy.x - bomb.targetX) <= bomb.aoeRadius) {
-                enemy.takeDamage(bomb.damage);
-                if (bomb.slowDuration > 0) {
-                    enemy.applySlow(bomb.slowFactor, bomb.slowDuration);
-                }
+                this._applyTargetHitEffects(enemy, {
+                    damage: bomb.damage,
+                    slowFactor: bomb.slowFactor,
+                    slowDuration: bomb.slowDuration
+                });
             }
         }
     }

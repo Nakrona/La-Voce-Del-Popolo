@@ -105,6 +105,17 @@ class Renderer {
         fallbackDraw();
     }
 
+    _drawEnvironmentLayer(ctx, img, y, drawHeight, viewportW, parallaxFactor) {
+        const isPanoramic = img.naturalWidth >= WORLD_CONFIG.WORLD_WIDTH - 40;
+        if (isPanoramic) {
+            ctx.drawImage(img, -this._camera.x, y, WORLD_CONFIG.WORLD_WIDTH, drawHeight);
+            return;
+        }
+        const offset = -((this._camera.x * parallaxFactor) % viewportW);
+        ctx.drawImage(img, offset, y, viewportW, drawHeight);
+        ctx.drawImage(img, offset + viewportW, y, viewportW, drawHeight);
+    }
+
     _drawEnvironment(ctx, w, h, isSkillActive = false) {
         const bgGif = this._assets && this._assets.isGif(ASSET_IDS.ENV_BG_CITY);
         const roadGif = this._assets && this._assets.isGif(ASSET_IDS.ENV_ROAD);
@@ -112,9 +123,7 @@ class Renderer {
         if (!bgGif) {
             if (this._assets && this._assets.isReady(ASSET_IDS.ENV_BG_CITY)) {
                 const bgImg = this._assets.getImage(ASSET_IDS.ENV_BG_CITY);
-                const parallaxOffset = -((this._camera.x * 0.35) % w);
-                ctx.drawImage(bgImg, parallaxOffset, 0, w, WORLD_CONFIG.GROUND_Y);
-                ctx.drawImage(bgImg, parallaxOffset + w, 0, w, WORLD_CONFIG.GROUND_Y);
+                this._drawEnvironmentLayer(ctx, bgImg, 0, WORLD_CONFIG.GROUND_Y, w, 0.35);
             } else {
                 const grad = ctx.createLinearGradient(0, 0, 0, WORLD_CONFIG.GROUND_Y);
                 grad.addColorStop(0, "#1e293b");
@@ -142,9 +151,7 @@ class Renderer {
             const roadH = h - roadTop;
             if (this._assets && this._assets.isReady(ASSET_IDS.ENV_ROAD)) {
                 const roadImg = this._assets.getImage(ASSET_IDS.ENV_ROAD);
-                const tileOffset = -(this._camera.x % w);
-                ctx.drawImage(roadImg, tileOffset, roadTop, w, roadH);
-                ctx.drawImage(roadImg, tileOffset + w, roadTop, w, roadH);
+                this._drawEnvironmentLayer(ctx, roadImg, roadTop, roadH, w, 1.0);
             } else {
                 ctx.fillStyle = "#64748b";
                 ctx.fillRect(0, roadTop, w, 12);
@@ -160,8 +167,25 @@ class Renderer {
     }
 
     _drawBase(ctx, base, isHovered = false) {
-        const left = base.getLeftEdge();
-        const top = WORLD_CONFIG.GROUND_Y - base.height;
+        let drawW = base.width;
+        let drawH = base.height;
+        const baseImg = this._assets && this._assets.getImage(base.getAssetId());
+        if (baseImg && baseImg.naturalWidth > 0 && baseImg.naturalHeight > 0) {
+            const natRatio = baseImg.naturalWidth / baseImg.naturalHeight;
+            const boxRatio = base.width / base.height;
+            if (Math.abs(natRatio - boxRatio) > 0.08) {
+                if (natRatio >= 1.8) {
+                    drawW = Math.min(180, Math.round(base.width * 1.5));
+                    drawH = Math.max(48, Math.round(drawW / natRatio));
+                } else {
+                    drawH = base.height;
+                    drawW = Math.min(180, Math.round(drawH * natRatio));
+                }
+            }
+        }
+
+        const left = base.x - drawW * 0.5;
+        const top = WORLD_CONFIG.GROUND_Y - drawH;
         const isPlayer = base.faction === FACTIONS.PLAYER;
 
         this._drawSpriteOrFallback(ctx, {
@@ -169,24 +193,24 @@ class Renderer {
             entity: base,
             x: left,
             y: top,
-            width: base.width,
-            height: base.height,
+            width: drawW,
+            height: drawH,
             hitFlash: base.hitFlashTimer > 0,
             hovered: isHovered,
             fallbackDraw: () => {
                 ctx.fillStyle = base.hitFlashTimer > 0 ? "#ffffff" : (isPlayer ? "#7c2d12" : "#1e3a8a");
-                ctx.fillRect(left, top, base.width, base.height);
+                ctx.fillRect(left, top, drawW, drawH);
                 ctx.strokeStyle = isPlayer ? "#f59e0b" : "#93c5fd";
                 ctx.lineWidth = 3;
-                ctx.strokeRect(left, top, base.width, base.height);
+                ctx.strokeRect(left, top, drawW, drawH);
             }
         });
 
-        if (!this._camera.isVisible(base.x, base.width, 140)) return;
+        if (!this._camera.isVisible(base.x, drawW, 140)) return;
 
-        // Label banner & HP bar above base
+        // Label banner & HP bar anchored tightly above drawn base height
         ctx.fillStyle = isPlayer ? "#ea580c" : "#0f172a";
-        ctx.fillRect(left - 6, top - 18, base.width + 12, 20);
+        ctx.fillRect(left - 6, top - 18, drawW + 12, 20);
         ctx.fillStyle = "#ffffff";
         ctx.font = "bold 11px Segoe UI";
         ctx.textAlign = "center";
@@ -209,27 +233,51 @@ class Renderer {
         ctx.fillText(`${Math.ceil(base.hp)} / ${base.maxHp}`, base.x, barY - 4);
     }
 
+    /**
+     * Projects unit collision hitbox to visual sprite bounds using declarative SPRITE_DRAW_PROFILES (OCP & SRP).
+     */
+    _computeUnitSpriteRect(unit, assetId, centerX, bobY) {
+        const profile = assetId && SPRITE_DRAW_PROFILES[assetId];
+        const widthScale = profile ? profile.widthScale : 1.0;
+        const heightScale = profile ? profile.heightScale : 1.0;
+        const forwardShift = profile ? profile.forwardShiftRatio : 0.0;
+
+        const drawW = unit.width * widthScale;
+        const drawH = unit.height * heightScale;
+        const shiftedCenterX = centerX + unit.direction * (unit.width * forwardShift);
+        return {
+            x: shiftedCenterX - drawW * 0.5,
+            y: WORLD_CONFIG.GROUND_Y - drawH + bobY,
+            width: drawW,
+            height: drawH
+        };
+    }
+
     _drawUnits(ctx, units, hoveredEntity) {
         for (let i = 0; i < units.length; i++) {
             const u = units[i];
             if (!u.isAlive()) continue;
 
-            const bobY = u.state === "WALK" ? Math.abs(Math.sin(u.animTime * 10)) * -4 : 0;
-            const attackPush = (u.state === "ATTACK" && u.attackCooldown > u.attackInterval * 0.7)
+            const assetId = u.getAssetId();
+            const isAnimatedGif = Boolean(this._assets && assetId && this._assets.isGif(assetId));
+            const usesDedicatedAttackAnim = u.state === "ATTACK" && u.hasStateSprite("ATTACK");
+            const bobY = (u.state === "WALK" && !isAnimatedGif) ? Math.abs(Math.sin(u.animTime * 10)) * -4 : 0;
+            const attackPush = (u.state === "ATTACK" && !usesDedicatedAttackAnim && u.attackCooldown > u.attackInterval * 0.7)
                 ? u.direction * 5
                 : 0;
 
             const drawX = u.x + attackPush;
             const left = drawX - u.width * 0.5;
             const top = WORLD_CONFIG.GROUND_Y - u.height + bobY;
+            const spriteRect = this._computeUnitSpriteRect(u, assetId, drawX, bobY);
 
             this._drawSpriteOrFallback(ctx, {
-                assetId: u.getAssetId(),
+                assetId,
                 entity: u,
-                x: left,
-                y: top,
-                width: u.width,
-                height: u.height,
+                x: spriteRect.x,
+                y: spriteRect.y,
+                width: spriteRect.width,
+                height: spriteRect.height,
                 hitFlash: u.hitFlashTimer > 0,
                 slowed: u.slowTimer > 0,
                 hovered: hoveredEntity === u,
@@ -248,7 +296,7 @@ class Renderer {
                 ctx.strokeStyle = u.accentColor || "#fbbf24";
                 ctx.lineWidth = 2;
                 ctx.beginPath();
-                ctx.arc(drawX + 18, top + 16, wave, -0.6, 0.6);
+                ctx.arc(drawX + 18, top + 20, wave, -0.6, 0.6);
                 ctx.stroke();
             }
 

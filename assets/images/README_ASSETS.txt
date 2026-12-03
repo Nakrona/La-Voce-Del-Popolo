@@ -13,39 +13,37 @@ CARA MENGGANTI ASSET KAPAN SAJA:
 DAFTAR SLOT ASSET:
 - ui/key_art.png          : Key Art Start Screen
 - ui/icon_wibu.png        : Ikon Shop Pendemo Wibu
-- ui/icon_spanduk.png     : Ikon Shop Pendemo Spanduk
-- ui/icon_mahasiswa.png   : Ikon Shop Pendemo Mahasiswa
-- ui/icon_orator.png      : Ikon Shop Orator Panggung
+- ui/icon_mahasiswa.png   : Ikon Shop Pendemo Mahasiswa & Orator Panggung
 - ui/icon_petasan.png     : Ikon Skill Aktif Hujan Petasan
 - ui/icon_ojek_online.png        : Ikon Shop & HUD Driver Ojol
 - ui/icon_punk_rock.png          : Ikon Shop & HUD Anak Punk
-- ui/icon_buruh_pabrik.png       : Ikon Shop & HUD Serikat Buruh
+- ui/icon_buruh_pabrik.png       : Ikon Shop & HUD Pendemo Spanduk & Serikat Buruh
 - ui/icon_pers_kamera.png        : Ikon Shop & HUD Jurnalis Pers
 - ui/icon_dokter_relawan.png     : Ikon Shop & HUD Tim Medis
-- ui/icon_seniman_mural.png      : Ikon Shop & HUD Seniman Mural
+- ui/icon_pendemo_telur.png      : Ikon Shop & HUD Pendemo Telur
 - ui/icon_mobil_komando.png      : Ikon Shop & HUD Mobil Komando
 - ui/icon_konduktor_aksi.png     : Ikon Shop & HUD Dirigen Perkusi
 - ui/icon_koordinator_lapangan.png: Ikon Shop & HUD Korlap Radio
-- units/wibu.png          : Karakter Pendemo Wibu
-- units/spanduk.png       : Karakter Pendemo Spanduk
-- units/mahasiswa.png     : Karakter Pendemo Mahasiswa
-- units/orator.png        : Karakter Orator Panggung
+- units/wibu.gif          : Karakter Pendemo Wibu (Animasi Berjalan GIF)
+- units/wibu_attack.gif   : Karakter Pendemo Wibu (Animasi Menyerang/Dorong GIF)
+- units/mahasiswa.gif     : Karakter Pendemo Mahasiswa & Orator Panggung (Animated GIF)
 - units/ojek_online.png          : Karakter Driver Ojol (Shop)
 - units/punk_rock.png            : Karakter Anak Punk (Shop)
-- units/buruh_pabrik.png         : Karakter Serikat Buruh (Shop)
+- units/buruh_pabrik.gif         : Karakter Pendemo Spanduk & Serikat Buruh (Animated GIF)
 - units/pers_kamera.png          : Karakter Jurnalis Pers (Shop)
 - units/dokter_relawan.png       : Karakter Tim Medis Healer (Shop)
-- units/seniman_mural.png        : Karakter Seniman Mural AoE (Shop)
+- units/pendemo_telur.gif        : Karakter Pendemo Telur (Animasi Berjalan GIF - Shop)
+- units/pendemo_telur_attack.gif : Karakter Pendemo Telur (Animasi Lempar Telur GIF - Shop)
 - units/mobil_komando.png        : Kendaraan Mobil Komando (Shop)
 - units/konduktor_aksi.png       : Karakter Buff Dirigen Perkusi (Shop)
 - units/koordinator_lapangan.png : Karakter Buff Korlap Radio (Shop)
-- units/dalmas.png        : Karakter Polisi Dalmas
-- units/gas_air_mata.png  : Karakter Polisi Gas Air Mata
-- units/water_cannon.png  : Kendaraan Polisi Water Cannon
-- units/brimob.png        : Karakter Pasukan Brimob (Stage 4+)
+- units/dalmas.gif        : Karakter Polisi Dalmas & Pasukan Brimob (Animated GIF)
+- units/gas_air_mata.gif  : Karakter Polisi Gas Air Mata (Animated GIF)
+- units/water_cannon.gif  : Kendaraan Polisi Water Cannon (Animasi Jalan GIF)
+- units/water_cannon_attack.gif : Kendaraan Polisi Water Cannon (Animasi Splash Air GIF)
 - units/tentara.png       : Karakter Pasukan Tentara / TNI (Stage 6+)
 - units/tank_anoa.png     : Kendaraan Boss Panser Anoa (Stage 8 & 10)
-- units/barracuda.png     : Kendaraan Boss Mobil Barracuda
+- units/barracuda.gif     : Kendaraan Boss Mobil Barracuda (Animated GIF)
 - bases/panggung_utama.png: Markas Kiri (Panggung Utama Pendemo)
 - bases/markas_polisi.png : Markas Kanan (Markas Polisi)
 - bases/bundaran_hi.png   : Markas Kiri Stage 5 & 10 (Bundaran HI + Poster Greenpeace)
@@ -59,7 +57,7 @@ DAFTAR SLOT ASSET:
 - projectiles/peluru.png  : Proyektil Peluru Karet Tentara
 - projectiles/meriam.png  : Proyektil Meriam Panser Anoa
 - projectiles/flash.png   : Proyektil Blitz Kamera Pers
-- projectiles/cat.png     : Proyektil Bom Cat Seniman Mural
+- projectiles/telur.png   : Proyektil Telur Pendemo Telur
 - projectiles/sonic.png   : Proyektil Gelombang Suara Mobil Komando
-- environment/bg_city.png : Latar belakang langit & gedung kota
-- environment/road.png    : Tekstur trotoar & jalan raya aspal
+- environment/bg_city.png : Latar belakang panoramik langit & gedung kota (1360x400)
+- environment/road.png    : Tekstur trotoar, jalan raya aspal, & lapisan tanah (1360x90)

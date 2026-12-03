@@ -256,10 +256,10 @@ const SOUND_MANIFEST = Object.freeze({
     },
     [SOUND_IDS.SFX_SONIC]: {
         id: SOUND_IDS.SFX_SONIC,
-        label: "SFX Gelombang Suara & Bom Cat",
+        label: "SFX Ledakan Telur & Sonik",
         category: "SFX",
         file: "sfx_sonic.wav",
-        aliases: ["sfx_sonic", "sonic", "bass", "mural"],
+        aliases: ["sfx_sonic", "sonic", "bass", "telur", "mural"],
         volume: 0.5,
         loop: false,
         minIntervalMs: 140
