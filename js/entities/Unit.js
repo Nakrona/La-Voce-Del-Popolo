@@ -309,7 +309,7 @@ class BossBarracudaUnit extends Unit {
                 aoeImpactKind: this.config.aoeImpactKind || "",
                 assetId: this.config.projectileAssetId
             }));
-            combatContext.notifyRangedShot();
+            combatContext.notifyRangedShot(this.config.rangedSfxId);
             return;
         }
 
@@ -356,6 +356,37 @@ class RangedProjectileUnit extends Unit {
             slowDuration: this.config.slowDuration || 0,
             knockbackDistance: this.config.knockbackDistance || 0,
             assetId: projAssetId
+        }));
+        combatContext.notifyRangedShot(this.config.rangedSfxId);
+    }
+}
+
+/**
+ * Ranged chemical crowd-control unit spraying muzzle gas droplets and launching
+ * a pressurized tear gas canister that disperses into a lingering DoT HazardZone (OCP & LSP).
+ */
+class GasAirMataUnit extends Unit {
+    performAttack(_target, combatContext) {
+        const spawnX = this.x + this.direction * (this.width * 0.5);
+        const spawnY = WORLD_CONFIG.GROUND_Y - this.height * 0.62;
+
+        if (combatContext.spawnPixelMuzzleSpray) {
+            combatContext.spawnPixelMuzzleSpray(spawnX, spawnY, this.direction);
+        }
+
+        combatContext.spawnProjectile(new Projectile({
+            x: spawnX,
+            y: spawnY,
+            direction: this.direction,
+            speed: this.config.projectileSpeed || 360,
+            damage: this.getEffectiveDamage(),
+            targetFaction: this.faction === FACTIONS.PLAYER ? FACTIONS.ENEMY : FACTIONS.PLAYER,
+            color: this.config.projectileColor || "#cbd5e1",
+            radius: 7,
+            aoeRadius: this.config.aoeRadius || 56,
+            aoeImpactKind: this.config.aoeImpactKind || "TEARGAS",
+            assetId: this.config.projectileAssetId || ASSET_IDS.PROJ_TABUNG_GAS,
+            hazardConfig: this.config.hazard || null
         }));
         combatContext.notifyRangedShot();
     }

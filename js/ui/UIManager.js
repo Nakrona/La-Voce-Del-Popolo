@@ -324,7 +324,7 @@ class UIManager {
             meta.className = "stage-card-meta";
             meta.textContent = isLocked
                 ? `Taklukkan Stage ${st.stageNumber - 1} untuk membuka`
-                : `Kesulitan: ${st.difficulty} • Waktu: ${st.duration}s`;
+                : `Kesulitan: ${st.difficulty} • Waktu: ${this._formatClock(st.duration)}`;
 
             card.appendChild(topRow);
             card.appendChild(title);
@@ -650,6 +650,13 @@ class UIManager {
         return card;
     }
 
+    _formatClock(seconds) {
+        const totalSec = Math.max(0, Math.ceil(seconds));
+        const mins = Math.floor(totalSec / 60);
+        const secs = totalSec % 60;
+        return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+
     showEndScreen({ isVictory, reason, score, highScore, timeRemaining, coinsEarned = 0, totalCoins = 0, hasNextStage, nextStageIndex = null }) {
         this._hideAllOverlays();
         this._lastEndNextStageIndex = isVictory ? nextStageIndex : null;
@@ -658,7 +665,7 @@ class UIManager {
         this._endReasonEl.textContent = reason;
         this._endScoreEl.textContent = String(Math.floor(score)).padStart(4, "0");
         this._endHighScoreEl.textContent = String(Math.floor(highScore)).padStart(4, "0");
-        this._endTimeEl.textContent = `${Math.max(0, Math.ceil(timeRemaining))} detik`;
+        this._endTimeEl.textContent = this._formatClock(timeRemaining);
         if (this._endCoinsRowEl && this._endCoinsEl) {
             this._endCoinsRowEl.classList.toggle("hidden", !isVictory);
             this._endCoinsEl.textContent = `+${coinsEarned} Koin (Total: ${totalCoins})`;
@@ -684,7 +691,7 @@ class UIManager {
         this._scoreEl.textContent = String(Math.floor(score)).padStart(4, "0");
 
         const sec = Math.max(0, Math.ceil(timeRemaining));
-        this._timerEl.textContent = `00:${String(sec).padStart(2, "0")}`;
+        this._timerEl.textContent = this._formatClock(timeRemaining);
         this._timerEl.classList.toggle("timer-critical", sec <= 10);
 
         this._timeBadge.textContent = `${timeScale.toFixed(1)}x`;

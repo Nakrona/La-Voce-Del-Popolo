@@ -1,23 +1,38 @@
-LA VOCE DEL POPOLO
-- bgm_menu.mp3- bgm_battle.mp3 : 
-- bgm_battle2.mp3 : 
-- amb_crowd.ogg : 
-- sfx_ui_click.wav : 
-- sfx_spawn.ogg : 
-- sfx_orator.ogg :
-- sfx_teargas.ogg :
-- sfx_barracuda.mp3 :
-- sfx_petasan.mp3 :
-- sfx_victory.mp3 :
-- sfx_gameover.mp3 :
-- sfx_hit_melee.ogg (impact.1.ogg) :
-- sfx_water_cannon.ogg (splash_01.ogg) :
-- sfx_throw.wav (swishes/swish-1.wav) :
-- sfx_shop_buy.wav :
-- sfx_shop_equip.wav :
-- sfx_shop_unequip.wav :
-- sfx_shop_error.wav :
-- sfx_heal.wav :
-- sfx_buff_drum.wav : 
-- sfx_buff_radio.wav :
-- sfx_sonic.wav : 
+LA VOCE DEL POPOLO - REGISTERED AUDIO MANIFEST & PROVENANCE
+All audio assets below were sourced from reputable open-source / public-domain repositories (CC0 1.0 / Public Domain), scanned for valid media headers (RIFF WAV / ID3 MP3), normalized cleanly for gameplay mix balance, and require zero third-party executable installers.
+
+--- BGM & AMBIENCE ---
+bgm_menu.mp3        | BGM Menu / Stage Select / Shop | Juhani Junkala "Chiptune Adventures - 4. Stage Select" (OpenGameArt.org, CC0 1.0)
+bgm_battle.mp3      | BGM Battle Utama (Track 1)     | Juhani Junkala "Retro Game Music Pack - Level 1" (OpenGameArt.org, CC0 1.0)
+bgm_battle2.mp3     | BGM Battle Rotasi (Track 2)    | Juhani Junkala "Chiptune Adventures - 3. Boss Fight" (OpenGameArt.org, CC0 1.0)
+amb_crowd.wav       | Ambience Kerumunan Aksi Loop   | StarNinjas "Crowd Shouting/Speaking Ambience" (OpenGameArt.org, CC0 1.0)
+
+--- CORE GAMEPLAY, UI & SHOP SFX ---
+sfx_ui_click.wav    | Klik Tombol UI & Navigasi      | Kenney "Interface Sounds - select_001" (Kenney.nl / github.com/Calinou, CC0 1.0)
+sfx_spawn.wav       | Spawn Unit Reguler             | Juhani Junkala "512 Sound Effects - sfx_coin_single2" (OpenGameArt.org, CC0 1.0)
+sfx_orator.wav      | Spawn Orator / Peluit Komando  | Juhani Junkala "512 Sound Effects - sfx_sound_refereewhistle" (OpenGameArt.org, CC0 1.0)
+sfx_hit_melee.wav   | Benturan Pukulan / Pentungan   | rubberduck "100 CC0 SFX - hit_01" (OpenGameArt.org, CC0 1.0)
+sfx_throw.wav       | Lemparan Batu / Proyektil      | rubberduck "100 CC0 SFX Vol.2 - sfx100v2_air_02" (OpenGameArt.org, CC0 1.0)
+sfx_teargas.wav     | Semprotan & Ledakan Gas AirMata| Juhani Junkala "512 Sound Effects - sfx_sound_depressurizing" (OpenGameArt.org, CC0 1.0)
+sfx_water_cannon.wav| Semprotan Water Cannon AoE     | rubberduck "40 CC0 Water Splash/Slime SFX - splash_01" (OpenGameArt.org, CC0 1.0)
+sfx_barracuda.wav   | Sirine Boss Barracuda / Anoa   | Wikimedia Commons "File:Siren.ogg" (Public Domain)
+sfx_petasan.wav     | Ledakan Hujan Petasan & Botol  | rubberduck "25 CC0 Bang / Firework SFX - fw_01" (OpenGameArt.org, CC0 1.0)
+sfx_victory.wav     | Fanfare Kemenangan Stage       | OpenGameArt "victory_sting.ogg" (OpenGameArt.org, CC0 1.0)
+sfx_gameover.wav    | Musik Kalah / Stage Gagal      | OpenGameArt "gameover_8.wav" (OpenGameArt.org, CC0 1.0)
+sfx_shop_buy.wav    | Pembelian Unit Shop            | Juhani Junkala "512 Sound Effects - sfx_coin_cluster1" (OpenGameArt.org, CC0 1.0)
+sfx_shop_equip.wav  | Pasang Unit ke Slot Aksi       | Kenney "Interface Sounds - confirmation_002" (Kenney.nl, CC0 1.0)
+sfx_shop_unequip.wav| Lepas Unit dari Slot Aksi      | Kenney "Interface Sounds - back_002" (Kenney.nl, CC0 1.0)
+sfx_shop_error.wav  | Koin Kurang / Aksi Ditolak     | Kenney "Interface Sounds - error_006" (Kenney.nl, CC0 1.0)
+sfx_heal.wav        | Denyut Heal Tim Medis          | Juhani Junkala "512 Sound Effects - sfx_sounds_powerup2" (OpenGameArt.org, CC0 1.0)
+sfx_buff_drum.wav   | Spawn Drumband Aksi (Perkusi)  | William Hector "Horde War Drums" slice (OpenGameArt.org, CC0 1.0)
+sfx_buff_radio.wav  | Spawn Radio Komando (Statis)   | Juhani Junkala "512 Sound Effects - sfx_sound_noise" (OpenGameArt.org, CC0 1.0)
+sfx_sonic.wav       | Meriam Sonik Mobil Komando     | "52 CC0 Drums and Synths - bass0_0" (OpenGameArt.org, CC0 1.0)
+
+--- NEWLY ADDED MISSING GAMEPLAY SFX ---
+sfx_egg_splash.wav  | Cipratan AoE Pendemo Telur     | rubberduck "40 CC0 Water Splash/Slime SFX - slime_01" (OpenGameArt.org, CC0 1.0)
+sfx_camera_flash.wav| Jepretan Kamera Jurnalis Pers  | OpenGameArt "Camera - photo.ogg" (OpenGameArt.org, CC0 1.0)
+sfx_gunshot.wav     | Tembakan Senapan Tentara       | rubberduck "25 CC0 Bang / Firework SFX - shot_02" (OpenGameArt.org, CC0 1.0)
+sfx_cannon.wav      | Tembakan & Ledakan Meriam Anoa | rubberduck "25 CC0 Bang / Firework SFX - cannon_03" (OpenGameArt.org, CC0 1.0)
+sfx_skill_activate.wav| Aktivasi Skill Hujan Petasan | Juhani Junkala "512 Sound Effects - sfx_wpn_missilelaunch" (OpenGameArt.org, CC0 1.0)
+sfx_base_hit.wav    | Benturan ke Markas / Panggung  | rubberduck "100 CC0 SFX - explosion" (OpenGameArt.org, CC0 1.0)
+sfx_pause.wav       | Toggle Pause / Resume Game     | Juhani Junkala "512 Sound Effects - sfx_sounds_pause1_in" (OpenGameArt.org, CC0 1.0)

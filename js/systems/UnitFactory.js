@@ -10,6 +10,7 @@ class UnitFactory {
         this._builders = {
             MELEE: (cfg, x) => new MeleeUnit(cfg, x),
             RANGED: (cfg, x) => new RangedProjectileUnit(cfg, x),
+            GAS_SPRAY: (cfg, x) => new GasAirMataUnit(cfg, x),
             WATER_CANNON: (cfg, x) => new WaterCannonUnit(cfg, x),
             BOSS: (cfg, x) => new BossBarracudaUnit(cfg, x),
             HEALER: (cfg, x) => new HealerUnit(cfg, x),

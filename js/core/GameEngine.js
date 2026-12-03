@@ -98,7 +98,7 @@ class GameEngine {
         this._tooltip = tooltipController;
 
         this._currentStageIndex = 0;
-        this._timeRemaining = 40;
+        this._timeRemaining = WORLD_CONFIG.DEFAULT_STAGE_DURATION;
         this._sessionScore = 0;
         this._lastTimestamp = 0;
         this._shopFilter = "ALL";
@@ -216,7 +216,9 @@ class GameEngine {
         });
         this._eventBus.on("SKILL_REQUEST", () => {
             if (!this._fsm.isIn("PLAYING")) return;
-            this._skillManager.activate(this._combat);
+            if (this._skillManager.activate(this._combat)) {
+                this._eventBus.emit("SKILL_ACTIVATED");
+            }
         });
         this._eventBus.on("DEBUG_AUTO_WIN", () => {
             if (!this._fsm.isIn("PLAYING")) return;

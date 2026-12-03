@@ -274,6 +274,7 @@ class AudioCoordinator {
         this._eventBus.on("NEXT_STAGE", startBattleTrack);
         this._eventBus.on("GAME_PAUSED", ({ paused }) => {
             this._audio.setBattleAmbiencePaused(paused);
+            this._audio.playSfx(SOUND_IDS.SFX_PAUSE);
         });
         this._eventBus.on("RETURN_MENU", () => {
             this._audio.setBattleAmbiencePaused(false);
@@ -314,19 +315,29 @@ class AudioCoordinator {
         this._eventBus.on("MELEE_HIT", () => {
             this._audio.playSfx(SOUND_IDS.SFX_HIT_MELEE);
         });
-        this._eventBus.on("RANGED_SHOT", () => {
-            this._audio.playSfx(SOUND_IDS.SFX_THROW);
+        this._eventBus.on("RANGED_SHOT", (payload) => {
+            const sfxId = (payload && payload.sfxId) ? payload.sfxId : SOUND_IDS.SFX_THROW;
+            this._audio.playSfx(sfxId);
         });
+        const aoeSfxMap = {
+            WATER: SOUND_IDS.SFX_WATER_CANNON,
+            TEARGAS: SOUND_IDS.SFX_TEARGAS,
+            PETASAN: SOUND_IDS.SFX_PETASAN,
+            SONIC: SOUND_IDS.SFX_SONIC,
+            EGG: SOUND_IDS.SFX_EGG_SPLASH,
+            CANNON: SOUND_IDS.SFX_CANNON
+        };
         this._eventBus.on("AOE_IMPACT", ({ kind }) => {
-            if (kind === "WATER") {
-                this._audio.playSfx(SOUND_IDS.SFX_WATER_CANNON);
-            } else if (kind === "TEARGAS") {
-                this._audio.playSfx(SOUND_IDS.SFX_TEARGAS);
-            } else if (kind === "PETASAN") {
-                this._audio.playSfx(SOUND_IDS.SFX_PETASAN);
-            } else if (kind === "SONIC") {
-                this._audio.playSfx(SOUND_IDS.SFX_SONIC);
+            const sfxId = aoeSfxMap[kind];
+            if (sfxId) {
+                this._audio.playSfx(sfxId);
             }
+        });
+        this._eventBus.on("SKILL_ACTIVATED", () => {
+            this._audio.playSfx(SOUND_IDS.SFX_SKILL_ACTIVATE);
+        });
+        this._eventBus.on("BASE_DAMAGED", () => {
+            this._audio.playSfx(SOUND_IDS.SFX_BASE_HIT);
         });
         this._eventBus.on("CROWD_DOMINANCE", ({ ratio }) => {
             this._audio.setCrowdIntensity(ratio);

@@ -11,6 +11,7 @@ class CombatSystem {
         this.enemyUnits = [];
         this.projectiles = [];
         this.skyBombs = [];
+        this.hazardZones = [];
         this.particles = [];
         this.playerBase = null;
         this.enemyBase = null;
@@ -23,6 +24,7 @@ class CombatSystem {
         this.enemyUnits = [];
         this.projectiles = [];
         this.skyBombs = [];
+        this.hazardZones = [];
         this.particles = [];
         this.playerBase = playerBase;
         this.enemyBase = enemyBase;
@@ -46,8 +48,8 @@ class CombatSystem {
         this._eventBus.emit("MELEE_HIT");
     }
 
-    notifyRangedShot() {
-        this._eventBus.emit("RANGED_SHOT");
+    notifyRangedShot(sfxId = null) {
+        this._eventBus.emit("RANGED_SHOT", sfxId ? { sfxId } : undefined);
     }
 
     notifyHealPulse() {
@@ -112,18 +114,85 @@ class CombatSystem {
         });
     }
 
+    /**
+     * Emits directional pixel spray droplets from barrel nozzles with drag & thermal lift (VFX Anatomy).
+     */
+    spawnPixelMuzzleSpray(x, y, direction) {
+        const colors = ["#f1f5f9", "#e2e8f0", "#cbd5e1", "#94a3b8"];
+        for (let i = 0; i < 12 && this.particles.length < 140; i++) {
+            const speed = 110 + Math.random() * 140;
+            const spreadY = (Math.random() - 0.5) * 44;
+            this.particles.push({
+                x: x + direction * (i < 4 ? 2 : 5),
+                y: y + (Math.random() - 0.5) * 6,
+                vx: direction * speed,
+                vy: spreadY,
+                color: colors[i % colors.length],
+                radius: i < 5 ? 4 : 2,
+                life: 0.16 + Math.random() * 0.14,
+                maxLife: 0.30,
+                isPixel: true
+            });
+        }
+    }
+
+    /**
+     * Registers a lingering ground HazardZone, refreshing nearby overlapping zones of the same kind
+     * to avoid unfair multi-stacking while keeping clear ground telemetry.
+     */
+    spawnHazardZone(zone) {
+        for (let i = 0; i < this.hazardZones.length; i++) {
+            const existing = this.hazardZones[i];
+            if (existing.isAlive() && existing.kind === zone.kind && existing.targetFaction === zone.targetFaction) {
+                if (Math.abs(existing.x - zone.x) < 40) {
+                    existing.refresh(zone.x);
+                    return existing;
+                }
+            }
+        }
+        if (this.hazardZones.length >= 6) {
+            this.hazardZones.shift();
+        }
+        this.hazardZones.push(zone);
+        return zone;
+    }
+
+    applyZoneDoT({ zone, damage, hitSparkColor = "#e2e8f0" }) {
+        const targets = zone.targetFaction === FACTIONS.PLAYER ? this.playerUnits : this.enemyUnits;
+        const minX = zone.x - zone.radius;
+        const maxX = zone.x + zone.radius;
+
+        for (let i = 0; i < targets.length; i++) {
+            const t = targets[i];
+            if (!t.isAlive() || this._isGlobalBuffUnit(t)) continue;
+            if (t.getRightEdge() >= minX && t.getLeftEdge() <= maxX) {
+                this._applyTargetHitEffects(t, { damage });
+                this.spawnHitSpark(t.x, WORLD_CONFIG.GROUND_Y - t.height * 0.45, hitSparkColor, 6);
+            }
+        }
+    }
+
     update(dtEff) {
         if (this.screenShakeTimer > 0) {
             this.screenShakeTimer = Math.max(0, this.screenShakeTimer - dtEff);
         }
+        const prevPlayerBaseHp = this.playerBase ? this.playerBase.hp : 0;
+        const prevEnemyBaseHp = this.enemyBase ? this.enemyBase.hp : 0;
+
         this._applyOratorBuffs();
         this._updateUnitList(this.playerUnits, this.enemyUnits, this.enemyBase, dtEff);
         this._updateUnitList(this.enemyUnits, this.playerUnits, this.playerBase, dtEff);
         this._updateProjectiles(dtEff);
         this._updateSkyBombs(dtEff);
+        this._updateHazardZones(dtEff);
         this._updateParticles(dtEff);
         this._cleanupDeadEntities();
         this._emitCrowdDominance();
+
+        if ((this.playerBase && this.playerBase.hp < prevPlayerBaseHp)
+            || (this.enemyBase && this.enemyBase.hp < prevEnemyBaseHp)) {
+            this._eventBus.emit("BASE_DAMAGED");
+        }
     }
 
     _emitCrowdDominance() {
@@ -250,7 +319,17 @@ class CombatSystem {
         if (p.aoeRadius > 0) {
             const impactKind = p.aoeImpactKind || (p.slowDuration > 0 ? "WATER" : "TEARGAS");
             this._eventBus.emit("AOE_IMPACT", { kind: impactKind });
-            this.spawnAoeCloud(p.x, WORLD_CONFIG.GROUND_Y - 26, p.color, p.aoeRadius);
+
+            if (p.hazardConfig && p.hazardConfig.kind === "TEAR_GAS") {
+                this.spawnHazardZone(new TearGasZone({
+                    x: p.x,
+                    targetFaction: p.targetFaction,
+                    ...p.hazardConfig
+                }));
+            } else {
+                this.spawnAoeCloud(p.x, WORLD_CONFIG.GROUND_Y - 26, p.color, p.aoeRadius);
+            }
+
             for (let i = 0; i < targets.length; i++) {
                 const t = targets[i];
                 if (!t.isAlive() || this._isGlobalBuffUnit(t)) continue;
@@ -364,11 +443,30 @@ class CombatSystem {
         }
     }
 
+    _updateHazardZones(dtEff) {
+        for (let i = this.hazardZones.length - 1; i >= 0; i--) {
+            const zone = this.hazardZones[i];
+            zone.update(dtEff, this);
+            if (!zone.isAlive()) {
+                this.hazardZones.splice(i, 1);
+            }
+        }
+    }
+
     _updateParticles(dtEff) {
+        const drag = Math.exp(-5.0 * dtEff);
         for (let i = this.particles.length - 1; i >= 0; i--) {
-            this.particles[i].life -= dtEff;
-            if (this.particles[i].life <= 0) {
+            const pt = this.particles[i];
+            pt.life -= dtEff;
+            if (pt.life <= 0) {
                 this.particles.splice(i, 1);
+                continue;
+            }
+            if (pt.vx !== undefined && pt.vy !== undefined) {
+                pt.vx *= drag;
+                pt.vy = pt.vy * drag - 18 * dtEff;
+                pt.x += pt.vx * dtEff;
+                pt.y += pt.vy * dtEff;
             }
         }
     }

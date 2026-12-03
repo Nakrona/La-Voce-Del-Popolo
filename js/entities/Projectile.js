@@ -4,7 +4,7 @@
  * Lightweight projectile entity for ranged units (Mahasiswa pebbles, Tear Gas canisters, Water Cannon blasts).
  */
 class Projectile {
-    constructor({ x, y, direction, speed, damage, targetFaction, color, radius, aoeRadius, aoeImpactKind, baseDamageMultiplier, slowFactor, slowDuration, knockbackDistance, assetId }) {
+    constructor({ x, y, direction, speed, damage, targetFaction, color, radius, aoeRadius, aoeImpactKind, baseDamageMultiplier, slowFactor, slowDuration, knockbackDistance, assetId, hazardConfig }) {
         this.x = x;
         this.y = y;
         this.direction = direction;
@@ -20,6 +20,7 @@ class Projectile {
         this.slowDuration = slowDuration || 0;
         this.knockbackDistance = knockbackDistance || 0;
         this.assetId = assetId || null;
+        this.hazardConfig = hazardConfig || null;
         this.active = true;
         this.traveled = 0;
         this.maxDistance = 380;

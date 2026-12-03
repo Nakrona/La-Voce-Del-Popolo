@@ -44,6 +44,10 @@ class Renderer {
             this._drawBase(ctx, combatSystem.enemyBase, hoveredEntity === combatSystem.enemyBase);
         }
 
+        if (combatSystem.hazardZones && combatSystem.hazardZones.length > 0) {
+            this._drawHazardZones(ctx, combatSystem.hazardZones);
+        }
+
         this._drawUnits(ctx, combatSystem.playerUnits, hoveredEntity);
         this._drawUnits(ctx, combatSystem.enemyUnits, hoveredEntity);
         this._drawProjectiles(ctx, combatSystem.projectiles);
@@ -389,6 +393,74 @@ class Renderer {
         }
     }
 
+    _drawHazardZones(ctx, hazardZones) {
+        const snap2 = (v) => Math.round(v * 0.5) * 2;
+        const groundY = WORLD_CONFIG.GROUND_Y;
+
+        for (let i = 0; i < hazardZones.length; i++) {
+            const z = hazardZones[i];
+            if (!z.isAlive() || !this._camera.isVisible(z.x, z.radius * 2, 60)) continue;
+
+            const curR = Math.max(8, z.currentRadius);
+            const alphaMult = z.state === HAZARD_STATES.DISSIPATE
+                ? Math.max(0, 1 - z.stateTimer / Math.max(0.01, z.dissipateDuration))
+                : (z.state === HAZARD_STATES.FORM ? 0.85 : 1.0);
+
+            const minX = snap2(z.x - curR);
+            const maxX = snap2(z.x + curR);
+
+            // 1. 60% Low-Contrast Smoke Base Carpet (Defines exact [minX, maxX] zone cleanly without green wireframes)
+            ctx.save();
+            for (let gx = minX; gx < maxX; gx += 4) {
+                const edgeFactor = Math.max(0.20, 1 - Math.abs(gx + 2 - z.x) / Math.max(1, curR));
+                const mh = snap2(10 + 16 * edgeFactor);
+                ctx.globalAlpha = 0.34 * alphaMult * (0.45 + 0.55 * edgeFactor);
+                ctx.fillStyle = "#94a3b8";
+                ctx.fillRect(gx, groundY - mh, 4, mh);
+                ctx.globalAlpha = 0.22 * alphaMult * edgeFactor;
+                ctx.fillStyle = "#cbd5e1";
+                ctx.fillRect(gx, groundY - snap2(mh * 0.45), 4, snap2(mh * 0.45));
+            }
+
+            // 2. Central Canister Source & Subtle Ground Haze Rim (Active & Form only)
+            if (z.isHitboxActive()) {
+                ctx.globalAlpha = 0.42 * alphaMult;
+                ctx.fillStyle = "#cbd5e1";
+                for (let bx = minX; bx < maxX - 3; bx += 6) {
+                    ctx.fillRect(bx, groundY - 2, 4, 2);
+                }
+
+                // Steel tear-gas canister resting at impact origin
+                const cx = snap2(z.x);
+                ctx.globalAlpha = 0.92;
+                ctx.fillStyle = "#334155";
+                ctx.fillRect(cx - 4, groundY - 5, 8, 4);
+                ctx.fillStyle = "#e2e8f0";
+                ctx.fillRect(cx - 2, groundY - 6, 4, 2);
+            }
+
+            // 3. 30% Medium + 10% Bright Billowing Pixel Smoke Plumes (Pure cool white/grey smoke, zero green)
+            for (let p = 0; p < z.puffs.length; p++) {
+                const pt = z.puffs[p];
+                const lifeRatio = Math.max(0, pt.life / pt.maxLife);
+                const px = snap2(z.x + pt.ox);
+                const py = snap2(groundY - pt.oy);
+                if (pt.tier === 2) {
+                    ctx.fillStyle = "#f1f5f9";
+                    ctx.globalAlpha = 0.68 * lifeRatio * alphaMult;
+                } else if (pt.tier === 1) {
+                    ctx.fillStyle = "#cbd5e1";
+                    ctx.globalAlpha = 0.58 * lifeRatio * alphaMult;
+                } else {
+                    ctx.fillStyle = "#94a3b8";
+                    ctx.globalAlpha = 0.45 * lifeRatio * alphaMult;
+                }
+                ctx.fillRect(px, py - pt.size, pt.size, pt.size);
+            }
+            ctx.restore();
+        }
+    }
+
     _drawParticles(ctx, particles) {
         for (let i = 0; i < particles.length; i++) {
             const pt = particles[i];
@@ -397,9 +469,14 @@ class Renderer {
             ctx.save();
             ctx.globalAlpha = pt.isCloud ? alpha * 0.42 : alpha;
             ctx.fillStyle = pt.color;
-            ctx.beginPath();
-            ctx.arc(pt.x, pt.y, pt.radius * (pt.isCloud ? 1.0 : (1.3 - alpha * 0.5)), 0, Math.PI * 2);
-            ctx.fill();
+            if (pt.isPixel) {
+                const sz = pt.radius;
+                ctx.fillRect(Math.round(pt.x * 0.5) * 2, Math.round(pt.y * 0.5) * 2, sz, sz);
+            } else {
+                ctx.beginPath();
+                ctx.arc(pt.x, pt.y, pt.radius * (pt.isCloud ? 1.0 : (1.3 - alpha * 0.5)), 0, Math.PI * 2);
+                ctx.fill();
+            }
             ctx.restore();
         }
     }
