@@ -13,9 +13,30 @@ class Renderer {
         this._domLayer = domSpriteLayer;
     }
 
+    syncViewportSize() {
+        const rectW = this._canvas.clientWidth || 0;
+        const rectH = this._canvas.clientHeight || 0;
+        if (rectW <= 0 || rectH <= 0) return;
+
+        const baseH = WORLD_CONFIG.VIEWPORT_HEIGHT;
+        const aspect = rectW / rectH;
+        const targetW = Math.max(460, Math.min(WORLD_CONFIG.WORLD_WIDTH, Math.round(baseH * aspect)));
+
+        if (this._canvas.width !== targetW) {
+            this._canvas.width = targetW;
+        }
+        if (this._canvas.height !== baseH) {
+            this._canvas.height = baseH;
+        }
+        if (this._camera && typeof this._camera.setViewportWidth === "function") {
+            this._camera.setViewportWidth(targetW);
+        }
+    }
+
     render(combatSystem, isSkillActive = false, hoveredEntity = null) {
+        this.syncViewportSize();
         const ctx = this._ctx;
-        const w = WORLD_CONFIG.VIEWPORT_WIDTH;
+        const w = (this._camera && this._camera.viewportWidth) ? this._camera.viewportWidth : WORLD_CONFIG.VIEWPORT_WIDTH;
         const h = WORLD_CONFIG.VIEWPORT_HEIGHT;
         ctx.imageSmoothingEnabled = false;
         ctx.clearRect(0, 0, w, h);
@@ -82,6 +103,7 @@ class Renderer {
                     width,
                     height,
                     cameraX: this._camera.x,
+                    viewportWidth: (this._camera && this._camera.viewportWidth) ? this._camera.viewportWidth : WORLD_CONFIG.VIEWPORT_WIDTH,
                     rotationRad,
                     hitFlash,
                     slowed,

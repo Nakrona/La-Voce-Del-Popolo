@@ -27,6 +27,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const combatSystem = new CombatSystem(eventBus);
     const shopLoadoutManager = new ShopLoadoutManager(UNIT_CONFIGS, storageService, eventBus, SHOP_CONFIG);
     const renderer = new Renderer(canvas, camera, assetService, domSpriteLayer);
+    renderer.syncViewportSize();
+    window.addEventListener("resize", () => renderer.syncViewportSize());
     const uiManager = new UIManager(eventBus, inputHandler, audioService, storageService, assetService);
     const tooltipController = new TooltipController({
         canvas,

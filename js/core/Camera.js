@@ -12,6 +12,17 @@ class Camera {
         this.x = 0;
     }
 
+    get viewportWidth() {
+        return this._viewportWidth;
+    }
+
+    setViewportWidth(width) {
+        if (!Number.isFinite(width) || width <= 0) return;
+        this._viewportWidth = width;
+        if (this.x > this.maxX) this.x = this.maxX;
+        if (this.x < 0) this.x = 0;
+    }
+
     get maxX() {
         return Math.max(0, this._worldWidth - this._viewportWidth);
     }

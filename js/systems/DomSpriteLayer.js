@@ -36,7 +36,7 @@ class DomSpriteLayer {
         }
     }
 
-    syncEntity(entity, srcUrl, { x, y, width, height, cameraX, flipX = false, rotationRad = 0, hitFlash = false, slowed = false, hovered = false }) {
+    syncEntity(entity, srcUrl, { x, y, width, height, cameraX, viewportWidth = WORLD_CONFIG.VIEWPORT_WIDTH, flipX = false, rotationRad = 0, hitFlash = false, slowed = false, hovered = false }) {
         if (!this._overlayEl || !srcUrl) return;
         this._activeThisFrame.add(entity);
 
@@ -55,8 +55,9 @@ class DomSpriteLayer {
             img.dataset.srcUrl = srcUrl;
         }
 
-        const viewLeftPct = ((x - cameraX) / WORLD_CONFIG.VIEWPORT_WIDTH) * 100;
-        const viewWidthPct = (width / WORLD_CONFIG.VIEWPORT_WIDTH) * 100;
+        const vpW = viewportWidth || WORLD_CONFIG.VIEWPORT_WIDTH;
+        const viewLeftPct = ((x - cameraX) / vpW) * 100;
+        const viewWidthPct = (width / vpW) * 100;
 
         if (viewLeftPct + viewWidthPct < -6 || viewLeftPct > 106) {
             img.style.display = "none";
